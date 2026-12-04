@@ -6,7 +6,7 @@
 // Número de WhatsApp de la vendedora.
 // Formato: código de país + código de área + número, sin espacios, sin "+" y sin el 15.
 // Ejemplo Argentina (CABA): 5491112345678
-const WHATSAPP_NUMERO = "5491100000000";
+const WHATSAPP_NUMERO = "5491166378342";
 
 // Categorías que aparecen como pestañas del catálogo
 const CATEGORIAS = [

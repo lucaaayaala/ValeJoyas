@@ -228,6 +228,29 @@ button { font-family: inherit; cursor: pointer; }
   border-radius: var(--radio);
 }
 .garantia span { font-size: 1.8rem; }
+.garantia small { color: var(--plata); font-size: 0.8rem; margin-top: -0.3rem; }
+
+/* Redes sociales */
+.redes-titulo {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.6rem;
+  margin: 3rem 0 1.2rem;
+  color: var(--blanco);
+}
+.redes { display: flex; justify-content: center; flex-wrap: wrap; gap: 1rem; }
+.red {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 200px;
+  padding: 0.9rem 1.5rem;
+  border-radius: var(--radio);
+  border: 1px solid var(--dorado);
+  transition: 0.25s;
+}
+.red:hover { background: var(--dorado); color: var(--azul); transform: translateY(-3px); }
+.red-nombre { font-weight: 600; letter-spacing: 1px; text-transform: uppercase; font-size: 0.85rem; }
+.red-usuario { font-size: 1.05rem; }
 
 /* ---------- Contacto ---------- */
 .contacto { text-align: center; }
