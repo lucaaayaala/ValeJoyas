@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin | Vale Joyas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --azul: #0b192c;
+      --azul-claro: #162c49;
+      --dorado: #c8a45d;
+      --fondo: #f4f6f9;
+      --borde: #dce3ec;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Plus Jakarta Sans", sans-serif; background: var(--fondo); color: #1e293b; }
+    .topbar {
+      background: var(--azul); color: #fff; padding: 1rem 1.25rem;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;
+    }
+    .topbar h1 { font-family: "Playfair Display", serif; font-size: 1.25rem; letter-spacing: 0.08em; }
+    .topbar-actions { display: flex; gap: 0.6rem; align-items: center; }
+    .topbar a, .btn-salir {
+      color: #fff; text-decoration: none; font-size: 0.85rem; padding: 0.45rem 0.85rem;
+      border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: transparent; cursor: pointer;
+    }
+    .container { max-width: 820px; margin: 2rem auto; padding: 0 1rem; }
+    .card { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .card h2 { font-family: "Playfair Display", serif; color: var(--azul); margin-bottom: 1rem; font-size: 1.35rem; }
+    .form-grid { display: grid; gap: 0.9rem; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; color: var(--azul); }
+    input, select {
+      width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--borde); border-radius: 8px;
+      font-family: inherit; font-size: 0.95rem;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+    .btn-primary {
+      background: var(--azul); color: #fff; border: none; padding: 0.8rem 1.2rem;
+      border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; width: 100%;
+    }
+    .btn-primary:hover { background: var(--azul-claro); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .msg { font-size: 0.88rem; margin-top: 0.5rem; }
+    .msg.error { color: #dc2626; }
+    .msg.ok { color: #15803d; }
+    .lista { display: flex; flex-direction: column; gap: 0.85rem; }
+    .item {
+      display: flex; align-items: center; gap: 0.9rem; padding: 0.75rem;
+      border: 1px solid var(--borde); border-radius: 10px; flex-wrap: wrap;
+    }
+    .item img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+    .item-info { flex: 1; min-width: 170px; }
+    .item-info h3 { font-size: 1rem; color: var(--azul); }
+    .item-info p { font-size: 0.84rem; color: #64748b; }
+    .item-acciones { display: flex; gap: 0.5rem; }
+    .btn-sm {
+      padding: 0.45rem 0.75rem; border-radius: 6px; border: 1px solid var(--borde);
+      background: #fff; font-size: 0.82rem; cursor: pointer; font-weight: 500;
+    }
+    .btn-borrar { color: #dc2626; border-color: #fecaca; }
+    .oculto { display: none; }
+    @media (max-width: 550px) { .row-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <h1>VALE JOYAS · ADMIN</h1>
+    <div class="topbar-actions">
+      <a href="index.html">Ver tienda</a>
+      <button id="btn-logout" class="btn-salir oculto">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="login-section" class="card" style="max-width: 420px; margin: 3rem auto;">
+      <h2>Iniciar sesión</h2>
+      <form id="login-form" class="form-grid">
+        <div>
+          <label for="email">Correo electrónico</label>
+          <input type="email" id="email" required placeholder="tu@correo.com" />
+        </div>
+        <div>
+          <label for="password">Contraseña</label>
+          <input type="password" id="password" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn-primary">Entrar al panel</button>
+        <p id="login-msg" class="msg error"></p>
+      </form>
+    </section>
+
+    <section id="panel-section" class="oculto">
+      <div class="card">
+        <h2>Agregar nueva joya</h2>
+        <form id="producto-form" class="form-grid">
+          <div class="row-2">
+            <div>
+              <label for="nombre">Nombre de la joya</label>
+              <input type="text" id="nombre" required placeholder="Ej: Aros Argolla Doble" />
+            </div>
+            <div>
+              <label for="categoria">Categoría</label>
+              <select id="categoria" required>
+                <option value="aros">Aros</option>
+                <option value="collares">Collares</option>
+                <option value="pulseras">Pulseras</option>
+                <option value="anillos">Anillos</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div>
+              <label for="material">Material</label>
+              <input type="text" id="material" required value="Plata 925 con apliques de oro" placeholder="Ej: Plata 925 con apliques de oro" />
+            </div>
+            <div>
+              <label for="precio">Precio (solo números)</label>
+              <input type="number" id="precio" required min="1" placeholder="Ej: 18500" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div>
+              <label for="etiqueta">Etiqueta (opcional)</label>
+              <input type="text" id="etiqueta" placeholder="Ej: Nuevo, Más vendido" />
+            </div>
+            <div>
+              <label for="foto">Foto de la joya</label>
+              <input type="file" id="foto" accept="image/*" required />
+            </div>
+          </div>
+
+          <button type="submit" id="btn-guardar" class="btn-primary">Publicar joya</button>
+          <p id="form-msg" class="msg"></p>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Joyas publicadas</h2>
+        <div id="lista-admin" class="lista"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    const loginSection = document.getElementById("login-section");
+    const panelSection = document.getElementById("panel-section");
+    const btnLogout = document.getElementById("btn-logout");
+    const loginForm = document.getElementById("login-form");
+    const loginMsg = document.getElementById("login-msg");
+    const productoForm = document.getElementById("producto-form");
+    const formMsg = document.getElementById("form-msg");
+    const btnGuardar = document.getElementById("btn-guardar");
+    const listaAdmin = document.getElementById("lista-admin");
+
+    async function verificarSesion() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session) {
+        loginSection.classList.add("oculto");
+        panelSection.classList.remove("oculto");
+        btnLogout.classList.remove("oculto");
+        cargarListaAdmin();
+      } else {
+        loginSection.classList.remove("oculto");
+        panelSection.classList.add("oculto");
+        btnLogout.classList.add("oculto");
+      }
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginMsg.textContent = "";
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        loginMsg.textContent = "Error al entrar: " + error.message;
+        return;
+      }
+      verificarSesion();
+    });
+
+    btnLogout.addEventListener("click", async () => {
+      await supabaseClient.auth.signOut();
+      verificarSesion();
+    });
+
+    productoForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      formMsg.textContent = "";
+      formMsg.className = "msg";
+      btnGuardar.disabled = true;
+      btnGuardar.textContent = "Subiendo foto y guardando...";
+
+      try {
+        const archivo = document.getElementById("foto").files[0];
+        const ext = archivo.name.split(".").pop().toLowerCase();
+        const nombreArchivo = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+        const { error: uploadError } = await supabaseClient.storage
+          .from("joyas")
+          .upload(nombreArchivo, archivo);
+
+        if (uploadError) throw uploadError;
+
+        const { data: urlData } = supabaseClient.storage
+          .from("joyas")
+          .getPublicUrl(nombreArchivo);
+
+        const nuevoProducto = {
+          nombre: document.getElementById("nombre").value.trim(),
+          categoria: document.getElementById("categoria").value,
+          material: document.getElementById("material").value.trim(),
+          precio: Number(document.getElementById("precio").value),
+          etiqueta: document.getElementById("etiqueta").value.trim(),
+          imagen: urlData.publicUrl
+        };
+
+        const { error: insertError } = await supabaseClient
+          .from("productos")
+          .insert([nuevoProducto]);
+
+        if (insertError) throw insertError;
+
+        productoForm.reset();
+        document.getElementById("material").value = "Plata 925 con apliques de oro";
+        formMsg.textContent = "¡Joya publicada con éxito! Ya se ve en la tienda.";
+        formMsg.classList.add("ok");
+        cargarListaAdmin();
+      } catch (err) {
+        console.error(err);
+        formMsg.textContent = "Error al guardar: " + err.message;
+        formMsg.classList.add("error");
+      } finally {
+        btnGuardar.disabled = false;
+        btnGuardar.textContent = "Publicar joya";
+      }
+    });
+
+    async function cargarListaAdmin() {
+      const { data, error } = await supabaseClient
+        .from("productos")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        listaAdmin.innerHTML = `<p class="msg error">Error al cargar lista: ${error.message}</p>`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        listaAdmin.innerHTML = `<p style="color:#64748b;">Todavía no cargaste ninguna joya.</p>`;
+        return;
+      }
+
+      listaAdmin.innerHTML = data.map((p) => `
+        <div class="item">
+          <img src="${p.imagen}" alt="${p.nombre}" />
+          <div class="item-info">
+            <h3>${p.nombre}</h3>
+            <p>${p.categoria} · ${p.descripcion || p.material || ""} · <strong>$ ${Number(p.precio).toLocaleString("es-AR")}</strong></p>
+          </div>
+          <div class="item-acciones">
+            <button class="btn-sm" data-accion="editar" data-id="${p.id}" data-precio="${p.precio}">Cambiar precio</button>
+            <button class="btn-sm btn-borrar" data-accion="borrar" data-id="${p.id}">Eliminar</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    listaAdmin.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+
+      const id = btn.dataset.id;
+      const accion = btn.dataset.accion;
+
+      if (accion === "editar") {
+        const nuevo = prompt("Ingresá el nuevo precio (solo números):", btn.dataset.precio);
+        if (!nuevo || isNaN(Number(nuevo))) return;
+
+        const { error } = await supabaseClient
+          .from("productos")
+          .update({ precio: Number(nuevo) })
+          .eq("id", id);
+
+        if (error) {
+          alert("Error al cambiar precio: " + error.message);
+          return;
+        }
+        cargarListaAdmin();
+      }
+
+      if (accion === "borrar") {
+        if (!confirm("¿Seguro que querés eliminar esta joya del catálogo?")) return;
+
+        const { error } = await supabaseClient
+          .from("productos")
+          .delete()
+          .eq("id", id);
+
+        if (error) {
+          alert("Error al eliminar: " + error.message);
+          return;
+        }
+        cargarListaAdmin();
+      }
+    });
+
+    verificarSesion();
+  </script>
+</body>
+</html>
