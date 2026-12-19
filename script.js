@@ -1,5 +1,5 @@
 // =====================================================
-//  LÓGICA DE LA PÁGINA: catálogo desde Supabase, carrito, WhatsApp y visor de fotos
+//  LÓGICA DE LA PÁGINA: catálogo desde Supabase, carrito, WhatsApp y galería de fotos
 //  (las credenciales y el WhatsApp están en supabase-config.js)
 // =====================================================
 
@@ -36,6 +36,21 @@ const descripcionProducto = (p) => p.descripcion || p.material || "";
 
 const buscarProducto = (id) =>
   PRODUCTOS.find((p) => String(p.id) === String(id));
+
+function obtenerImagenes(p) {
+  const lista = [];
+  if (p && Array.isArray(p.imagenes)) {
+    p.imagenes.forEach((url) => {
+      const limpia = String(url || "").trim();
+      if (limpia && !lista.includes(limpia)) lista.push(limpia);
+    });
+  }
+  const principal = p ? String(p.imagen || "").trim() : "";
+  if (principal && !lista.includes(principal)) {
+    lista.unshift(principal);
+  }
+  return lista;
+}
 
 function mostrarAviso(texto) {
   const aviso = document.getElementById("aviso");
@@ -88,16 +103,22 @@ function dibujarProductos() {
     const idSeguro = escaparHTML(p.id);
     const nombreSeguro = escaparHTML(p.nombre);
     const descSegura = escaparHTML(descripcionProducto(p));
+    const fotos = obtenerImagenes(p);
+    const portada = fotos[0] || "";
+    const cantidadFotos = fotos.length;
 
     return `
       <article class="producto">
         <div class="producto-img">
-          ${p.imagen
-            ? `<img src="${escaparHTML(p.imagen)}"
+          ${portada
+            ? `<img src="${escaparHTML(portada)}"
                     alt="${nombreSeguro}"
                     data-ver-foto="${idSeguro}"
                     loading="lazy">`
             : `<span>${ICONOS[(p.categoria || "").toLowerCase()] || "💎"}</span>`}
+          ${cantidadFotos > 1
+            ? `<span class="foto-contador">1/${cantidadFotos}</span>`
+            : ""}
         </div>
         <div class="producto-info">
           <h3>${nombreSeguro}</h3>
@@ -157,7 +178,7 @@ function mensajeProducto(p) {
          `¿Está disponible?`;
 }
 
-// ---------- Visor de fotos (Lightbox) ----------
+// ---------- Visor de fotos con galería (Lightbox) ----------
 function iniciarLightbox() {
   if (document.querySelector(".vj-lightbox")) return;
 
@@ -165,37 +186,118 @@ function iniciarLightbox() {
   modal.className = "vj-lightbox";
   modal.innerHTML = `
     <button class="vj-lightbox-cerrar" type="button" aria-label="Cerrar foto">&times;</button>
-    <img src="" alt="Foto ampliada">
+    <div class="vj-lightbox-marco">
+      <button class="vj-lightbox-flecha vj-lightbox-prev" type="button" aria-label="Foto anterior" hidden>&lsaquo;</button>
+      <img src="" alt="Foto ampliada">
+      <button class="vj-lightbox-flecha vj-lightbox-next" type="button" aria-label="Foto siguiente" hidden>&rsaquo;</button>
+    </div>
+    <div class="vj-lightbox-contador"></div>
     <div class="vj-lightbox-titulo"></div>
+    <div class="vj-lightbox-puntos"></div>
   `;
   document.body.appendChild(modal);
 
+  const marco = modal.querySelector(".vj-lightbox-marco");
   const modalImg = modal.querySelector("img");
   const modalTitulo = modal.querySelector(".vj-lightbox-titulo");
+  const modalContador = modal.querySelector(".vj-lightbox-contador");
+  const puntosEl = modal.querySelector(".vj-lightbox-puntos");
   const btnCerrar = modal.querySelector(".vj-lightbox-cerrar");
+  const btnPrev = modal.querySelector(".vj-lightbox-prev");
+  const btnNext = modal.querySelector(".vj-lightbox-next");
 
-  function abrirLightbox(src, alt, titulo) {
-    if (!src) return;
-    modalImg.src = src;
-    modalImg.alt = alt || "Joya";
+  let fotosActuales = [];
+  let indiceActual = 0;
+  let altActual = "Joya";
+  let touchInicioX = 0;
+  let touchInicioY = 0;
+
+  function renderizarFoto() {
+    if (fotosActuales.length === 0) return;
+    const total = fotosActuales.length;
+    modalImg.src = fotosActuales[indiceActual];
+    modalImg.alt = total > 1 ? `${altActual} (${indiceActual + 1}/${total})` : altActual;
+
+    const hayVarias = total > 1;
+    btnPrev.hidden = !hayVarias;
+    btnNext.hidden = !hayVarias;
+    modalContador.textContent = hayVarias ? `${indiceActual + 1} / ${total}` : "";
+
+    if (hayVarias) {
+      puntosEl.innerHTML = fotosActuales.map((_, idx) =>
+        `<button class="vj-lightbox-punto ${idx === indiceActual ? "activo" : ""}"
+                 type="button"
+                 data-indice="${idx}"
+                 aria-label="Ver foto ${idx + 1}"></button>`
+      ).join("");
+    } else {
+      puntosEl.innerHTML = "";
+    }
+  }
+
+  function cambiarFoto(paso) {
+    if (fotosActuales.length <= 1) return;
+    indiceActual = (indiceActual + paso + fotosActuales.length) % fotosActuales.length;
+    renderizarFoto();
+  }
+
+  function abrirLightbox(fotos, alt, titulo) {
+    if (!fotos || fotos.length === 0) return;
+    fotosActuales = fotos;
+    indiceActual = 0;
+    altActual = alt || "Joya";
     modalTitulo.textContent = titulo || "";
+    renderizarFoto();
     modal.classList.add("abierto");
     document.body.style.overflow = "hidden";
   }
 
   function cerrarLightbox() {
     modal.classList.remove("abierto");
+    fotosActuales = [];
+    indiceActual = 0;
     modalImg.src = "";
+    modalContador.textContent = "";
+    puntosEl.innerHTML = "";
     document.body.style.overflow = "";
   }
 
   btnCerrar.addEventListener("click", cerrarLightbox);
+  btnPrev.addEventListener("click", () => cambiarFoto(-1));
+  btnNext.addEventListener("click", () => cambiarFoto(1));
+
+  puntosEl.addEventListener("click", (e) => {
+    const punto = e.target.closest(".vj-lightbox-punto");
+    if (!punto) return;
+    indiceActual = Number(punto.dataset.indice);
+    renderizarFoto();
+  });
+
   modal.addEventListener("click", (e) => {
-    if (e.target === modal) cerrarLightbox();
+    if (e.target === modal || e.target === marco) cerrarLightbox();
   });
+
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modal.classList.contains("abierto")) cerrarLightbox();
+    if (!modal.classList.contains("abierto")) return;
+    if (e.key === "Escape") cerrarLightbox();
+    if (e.key === "ArrowLeft") cambiarFoto(-1);
+    if (e.key === "ArrowRight") cambiarFoto(1);
   });
+
+  marco.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1) return;
+    touchInicioX = e.touches[0].clientX;
+    touchInicioY = e.touches[0].clientY;
+  }, { passive: true });
+
+  marco.addEventListener("touchend", (e) => {
+    if (fotosActuales.length <= 1 || e.changedTouches.length !== 1) return;
+    const diffX = e.changedTouches[0].clientX - touchInicioX;
+    const diffY = e.changedTouches[0].clientY - touchInicioY;
+    if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY)) {
+      cambiarFoto(diffX < 0 ? 1 : -1);
+    }
+  }, { passive: true });
 
   const gridProductos = document.getElementById("productos");
   if (gridProductos) {
@@ -203,10 +305,10 @@ function iniciarLightbox() {
       const img = e.target.closest("img[data-ver-foto]");
       if (!img) return;
       const p = buscarProducto(img.dataset.verFoto);
-      const src = (p && p.imagen) || img.currentSrc || img.src;
+      const fotos = p ? obtenerImagenes(p) : [img.currentSrc || img.src];
       const alt = p ? p.nombre : (img.alt || "Joya");
       const titulo = p ? `${p.nombre} — ${formatoPrecio(p.precio)}` : (img.alt || "");
-      abrirLightbox(src, alt, titulo);
+      abrirLightbox(fotos, alt, titulo);
     });
   }
 }
