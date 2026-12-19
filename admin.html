@@ -12,9 +12,13 @@
       --dorado: #c8a45d;
       --fondo: #f4f6f9;
       --borde: #dce3ec;
+      --rojo: #dc2626;
+      --verde: #15803d;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: "Plus Jakarta Sans", sans-serif; background: var(--fondo); color: #1e293b; }
+
     .topbar {
       background: var(--azul); color: #fff; padding: 1rem 1.25rem;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;
@@ -25,6 +29,7 @@
       color: #fff; text-decoration: none; font-size: 0.85rem; padding: 0.45rem 0.85rem;
       border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: transparent; cursor: pointer;
     }
+
     .container { max-width: 820px; margin: 2rem auto; padding: 0 1rem; }
     .card { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem; }
     .card h2 { font-family: "Playfair Display", serif; color: var(--azul); margin-bottom: 1rem; font-size: 1.35rem; }
@@ -35,32 +40,232 @@
       font-family: inherit; font-size: 0.95rem;
     }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+
     .btn-primary {
-      background: var(--azul); color: #fff; border: none; padding: 0.8rem 1.2rem;
+      background: var(--azul); color: #fff; border: none; padding: 0.85rem 1.2rem;
       border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; width: 100%;
     }
     .btn-primary:hover { background: var(--azul-claro); }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .msg { font-size: 0.88rem; margin-top: 0.5rem; }
-    .msg.error { color: #dc2626; }
-    .msg.ok { color: #15803d; }
+
+    .btn-secundario {
+      background: #fff; color: var(--azul); border: 1px solid var(--borde); padding: 0.8rem 1.2rem;
+      border-radius: 8px; font-weight: 600; font-size: 0.92rem; cursor: pointer;
+    }
+    .btn-secundario:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .msg { font-size: 0.88rem; margin-top: 0.4rem; }
+    .msg.error { color: var(--rojo); }
+    .msg.ok { color: var(--verde); }
+
+    /* Selector y vista previa de múltiples fotos */
+    .campo-fotos {
+      border: 1px dashed #b8c4d4;
+      border-radius: 10px;
+      padding: 0.9rem;
+      background: #f8fafc;
+    }
+    .fotos-cabecera {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+    .fotos-cabecera label { margin-bottom: 0; }
+    .fotos-contador { font-size: 0.8rem; color: #64748b; font-weight: 600; }
+
+    .input-archivo-oculto {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .btn-agregar-fotos {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.62rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--azul);
+      background: #fff;
+      color: var(--azul);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 0;
+    }
+    .btn-agregar-fotos:hover { background: #edf2f8; }
+    .fotos-ayuda { font-size: 0.78rem; color: #64748b; margin-top: 0.45rem; }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.85rem;
+    }
+    .preview-grid:empty { display: none; }
+
+    .preview-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .preview-card.es-portada { border: 2px solid var(--dorado); }
+
+    .preview-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+    .preview-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .btn-quitar-foto {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(11, 25, 44, 0.85);
+      color: #fff;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .preview-pie {
+      padding: 0.35rem;
+      text-align: center;
+      font-size: 0.74rem;
+    }
+    .badge-portada {
+      display: block;
+      font-weight: 700;
+      color: var(--azul);
+      background: rgba(200, 164, 93, 0.24);
+      border-radius: 5px;
+      padding: 0.22rem 0.3rem;
+    }
+    .btn-hacer-portada {
+      width: 100%;
+      border: 1px solid var(--borde);
+      background: #fff;
+      color: var(--azul);
+      border-radius: 5px;
+      padding: 0.22rem 0.3rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-hacer-portada:hover { background: #f1f5f9; }
+
+    /* Lista de joyas */
     .lista { display: flex; flex-direction: column; gap: 0.85rem; }
     .item {
       display: flex; align-items: center; gap: 0.9rem; padding: 0.75rem;
       border: 1px solid var(--borde); border-radius: 10px; flex-wrap: wrap;
     }
-    .item img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
-    .item-info { flex: 1; min-width: 170px; }
-    .item-info h3 { font-size: 1rem; color: var(--azul); }
-    .item-info p { font-size: 0.84rem; color: #64748b; }
-    .item-acciones { display: flex; gap: 0.5rem; }
-    .btn-sm {
-      padding: 0.45rem 0.75rem; border-radius: 6px; border: 1px solid var(--borde);
-      background: #fff; font-size: 0.82rem; cursor: pointer; font-weight: 500;
+    .item-thumb {
+      width: 64px; height: 64px; border-radius: 8px; overflow: hidden; flex-shrink: 0;
+      background: #e2e8f0; display: grid; place-items: center; font-size: 1.5rem;
     }
-    .btn-borrar { color: #dc2626; border-color: #fecaca; }
-    .oculto { display: none; }
-    @media (max-width: 550px) { .row-2 { grid-template-columns: 1fr; } }
+    .item-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .item-info { flex: 1; min-width: 170px; }
+    .item-info h3 { font-size: 1rem; color: var(--azul); overflow-wrap: break-word; }
+    .item-info p { font-size: 0.84rem; color: #64748b; overflow-wrap: break-word; }
+    .item-acciones { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .btn-sm {
+      padding: 0.48rem 0.72rem; border-radius: 6px; border: 1px solid var(--borde);
+      background: #fff; color: #1e293b; font-size: 0.82rem; cursor: pointer; font-weight: 500;
+      font-family: inherit;
+    }
+    .btn-fotos { color: var(--azul); border-color: #cbd5e1; }
+    .btn-borrar { color: var(--rojo); border-color: #fecaca; }
+
+    /* Modal para editar fotos de un producto existente */
+    .modal-fondo {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(11, 25, 44, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-caja {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 14px;
+      padding: 1.25rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+    .modal-header h3 {
+      font-family: "Playfair Display", serif;
+      color: var(--azul);
+      font-size: 1.2rem;
+      overflow-wrap: break-word;
+    }
+    .modal-cerrar {
+      background: #f1f5f9;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 20px;
+      line-height: 1;
+      color: var(--azul);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .modal-acciones {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+    .modal-acciones .btn-primary { flex: 1; }
+
+    .oculto { display: none !important; }
+
+    @media (max-width: 550px) {
+      .container { margin: 1.1rem auto; padding: 0 0.75rem; }
+      .card { padding: 1.1rem; }
+      .row-2 { grid-template-columns: 1fr; }
+      .btn-agregar-fotos { width: 100%; }
+      .item-acciones { width: 100%; }
+      .item-acciones .btn-sm { flex: 1; text-align: center; }
+      .modal-acciones { flex-direction: column-reverse; }
+      .modal-acciones .btn-secundario { width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -121,15 +326,20 @@
             </div>
           </div>
 
-          <div class="row-2">
-            <div>
-              <label for="etiqueta">Etiqueta (opcional)</label>
-              <input type="text" id="etiqueta" placeholder="Ej: Nuevo, Más vendido" />
+          <div>
+            <label for="etiqueta">Etiqueta (opcional)</label>
+            <input type="text" id="etiqueta" placeholder="Ej: Nuevo, Más vendido" />
+          </div>
+
+          <div class="campo-fotos">
+            <div class="fotos-cabecera">
+              <label for="foto">Fotos de la joya</label>
+              <span id="contador-nuevas" class="fotos-contador">0 / 5</span>
             </div>
-            <div>
-              <label for="foto">Foto de la joya</label>
-              <input type="file" id="foto" accept="image/*" required />
-            </div>
+            <input type="file" id="foto" accept="image/*" multiple class="input-archivo-oculto" />
+            <label for="foto" class="btn-agregar-fotos">+ Elegir fotos</label>
+            <p class="fotos-ayuda">Podés elegir varias juntas o ir sumando de a una. La primera queda como portada.</p>
+            <div id="preview-nuevas" class="preview-grid"></div>
           </div>
 
           <button type="submit" id="btn-guardar" class="btn-primary">Publicar joya</button>
@@ -144,9 +354,38 @@
     </section>
   </main>
 
+  <!-- Modal para editar fotos de una joya ya publicada -->
+  <div id="modal-fotos" class="modal-fondo oculto" role="dialog" aria-modal="true" aria-labelledby="modal-fotos-titulo">
+    <div class="modal-caja">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-fotos-titulo">Fotos de la joya</h3>
+          <span id="modal-contador-fotos" class="fotos-contador">0 / 5</span>
+        </div>
+        <button type="button" id="btn-cerrar-modal-fotos" class="modal-cerrar" aria-label="Cerrar">&times;</button>
+      </div>
+
+      <div class="campo-fotos">
+        <input type="file" id="modal-foto-input" accept="image/*" multiple class="input-archivo-oculto" />
+        <label for="modal-foto-input" class="btn-agregar-fotos">+ Agregar más fotos</label>
+        <p class="fotos-ayuda">Tocá “Portada” para elegir la foto principal o la × para quitar una foto.</p>
+        <div id="modal-fotos-grid" class="preview-grid"></div>
+      </div>
+
+      <p id="modal-fotos-msg" class="msg"></p>
+
+      <div class="modal-acciones">
+        <button type="button" id="btn-cancelar-modal-fotos" class="btn-secundario">Cancelar</button>
+        <button type="button" id="btn-guardar-fotos" class="btn-primary">Guardar fotos</button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script>
+    const MAX_FOTOS = 5;
+
     const loginSection = document.getElementById("login-section");
     const panelSection = document.getElementById("panel-section");
     const btnLogout = document.getElementById("btn-logout");
@@ -157,6 +396,132 @@
     const btnGuardar = document.getElementById("btn-guardar");
     const listaAdmin = document.getElementById("lista-admin");
 
+    const fotoInput = document.getElementById("foto");
+    const previewNuevas = document.getElementById("preview-nuevas");
+    const contadorNuevas = document.getElementById("contador-nuevas");
+
+    const modalFotos = document.getElementById("modal-fotos");
+    const modalFotosTitulo = document.getElementById("modal-fotos-titulo");
+    const modalContadorFotos = document.getElementById("modal-contador-fotos");
+    const modalFotoInput = document.getElementById("modal-foto-input");
+    const modalFotosGrid = document.getElementById("modal-fotos-grid");
+    const modalFotosMsg = document.getElementById("modal-fotos-msg");
+    const btnGuardarFotos = document.getElementById("btn-guardar-fotos");
+    const btnCerrarModalFotos = document.getElementById("btn-cerrar-modal-fotos");
+    const btnCancelarModalFotos = document.getElementById("btn-cancelar-modal-fotos");
+
+    let PRODUCTOS_ADMIN = [];
+    let fotosNuevas = []; // [{ file, previewUrl }]
+    let modalProductoId = null;
+    let modalItems = [];  // [{ tipo: "existente", url } | { tipo: "nueva", file, previewUrl }]
+    let guardandoModal = false;
+
+    const escaparHTML = (texto) =>
+      String(texto ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    function obtenerImagenes(p) {
+      const lista = [];
+      if (p && Array.isArray(p.imagenes)) {
+        p.imagenes.forEach((url) => {
+          const limpia = String(url || "").trim();
+          if (limpia && !lista.includes(limpia)) lista.push(limpia);
+        });
+      }
+      const principal = p ? String(p.imagen || "").trim() : "";
+      if (principal && !lista.includes(principal)) {
+        lista.unshift(principal);
+      }
+      return lista;
+    }
+
+    function obtenerExtension(archivo) {
+      const partes = (archivo.name || "").split(".");
+      let ext = partes.length > 1 ? partes.pop().toLowerCase().replace(/[^a-z0-9]/g, "") : "";
+      if (!ext) {
+        const mime = (archivo.type || "").split("/")[1] || "jpg";
+        ext = mime.replace("jpeg", "jpg").replace(/[^a-z0-9]/g, "") || "jpg";
+      }
+      return ext;
+    }
+
+    async function subirArchivoAJoyas(archivo) {
+      const ext = obtenerExtension(archivo);
+      const nombreArchivo = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const opciones = archivo.type ? { contentType: archivo.type } : undefined;
+
+      const { error: uploadError } = await supabaseClient.storage
+        .from("joyas")
+        .upload(nombreArchivo, archivo, opciones);
+
+      if (uploadError) throw uploadError;
+
+      const { data: urlData } = supabaseClient.storage
+        .from("joyas")
+        .getPublicUrl(nombreArchivo);
+
+      return urlData.publicUrl;
+    }
+
+    function liberarPreviewsNuevas() {
+      fotosNuevas.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+      fotosNuevas = [];
+    }
+
+    function liberarPreviewsModal() {
+      modalItems.forEach((item) => {
+        if (item.tipo === "nueva" && item.previewUrl) {
+          URL.revokeObjectURL(item.previewUrl);
+        }
+      });
+      modalItems = [];
+    }
+
+    function mensajeErrorExtra(err) {
+      if (err && err.message && err.message.toLowerCase().includes("imagenes")) {
+        return " (Revisá haber ejecutado el código SQL para crear la columna 'imagenes' en Supabase).";
+      }
+      return "";
+    }
+
+    function renderizarGridFotos(contenedor, items, contadorEl) {
+      contadorEl.textContent = `${items.length} / ${MAX_FOTOS}`;
+      contenedor.innerHTML = items.map((item, idx) => {
+        const src = item.tipo === "existente" ? item.url : item.previewUrl;
+        const esPortada = idx === 0;
+        return `
+          <div class="preview-card ${esPortada ? "es-portada" : ""}">
+            <div class="preview-img-wrap">
+              <img src="${escaparHTML(src)}" alt="Foto ${idx + 1}" />
+              <button type="button" class="btn-quitar-foto" data-accion="quitar" data-idx="${idx}" aria-label="Quitar foto ${idx + 1}">&times;</button>
+            </div>
+            <div class="preview-pie">
+              ${esPortada
+                ? `<span class="badge-portada">Portada</span>`
+                : `<button type="button" class="btn-hacer-portada" data-accion="portada" data-idx="${idx}">Portada</button>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderizarPreviewsNuevas() {
+      renderizarGridFotos(
+        previewNuevas,
+        fotosNuevas.map((f) => ({ tipo: "nueva", previewUrl: f.previewUrl })),
+        contadorNuevas
+      );
+    }
+
+    function renderizarFotosModal() {
+      renderizarGridFotos(modalFotosGrid, modalItems, modalContadorFotos);
+    }
+
+    // ---------- Sesión ----------
     async function verificarSesion() {
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (session) {
@@ -186,31 +551,80 @@
     });
 
     btnLogout.addEventListener("click", async () => {
+      cerrarModalFotos(true);
       await supabaseClient.auth.signOut();
       verificarSesion();
     });
 
+    // ---------- Selector de fotos (nuevo producto) ----------
+    fotoInput.addEventListener("change", () => {
+      formMsg.textContent = "";
+      formMsg.className = "msg";
+
+      const seleccionados = Array.from(fotoInput.files || []).filter((f) => f.type.startsWith("image/") || !f.type);
+      const disponibles = MAX_FOTOS - fotosNuevas.length;
+
+      if (disponibles <= 0) {
+        formMsg.textContent = `Ya llegaste al máximo de ${MAX_FOTOS} fotos por joya.`;
+        formMsg.classList.add("error");
+        fotoInput.value = "";
+        return;
+      }
+
+      const aSumar = seleccionados.slice(0, disponibles);
+      aSumar.forEach((file) => {
+        fotosNuevas.push({ file, previewUrl: URL.createObjectURL(file) });
+      });
+
+      if (seleccionados.length > disponibles) {
+        formMsg.textContent = `Se agregaron solo ${aSumar.length} fotos (el máximo es ${MAX_FOTOS} por joya).`;
+        formMsg.classList.add("error");
+      }
+
+      fotoInput.value = "";
+      renderizarPreviewsNuevas();
+    });
+
+    previewNuevas.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-accion]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      const accion = btn.dataset.accion;
+
+      if (accion === "quitar") {
+        const [eliminada] = fotosNuevas.splice(idx, 1);
+        if (eliminada) URL.revokeObjectURL(eliminada.previewUrl);
+        renderizarPreviewsNuevas();
+      } else if (accion === "portada" && idx > 0) {
+        const [elegida] = fotosNuevas.splice(idx, 1);
+        if (elegida) fotosNuevas.unshift(elegida);
+        renderizarPreviewsNuevas();
+      }
+    });
+
+    // ---------- Publicar nueva joya ----------
     productoForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       formMsg.textContent = "";
       formMsg.className = "msg";
+
+      if (fotosNuevas.length === 0) {
+        formMsg.textContent = "Agregá al menos 1 foto de la joya antes de publicar.";
+        formMsg.classList.add("error");
+        return;
+      }
+
       btnGuardar.disabled = true;
-      btnGuardar.textContent = "Subiendo foto y guardando...";
 
       try {
-        const archivo = document.getElementById("foto").files[0];
-        const ext = archivo.name.split(".").pop().toLowerCase();
-        const nombreArchivo = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const urls = [];
+        for (let i = 0; i < fotosNuevas.length; i++) {
+          btnGuardar.textContent = `Subiendo foto ${i + 1} de ${fotosNuevas.length}...`;
+          const url = await subirArchivoAJoyas(fotosNuevas[i].file);
+          urls.push(url);
+        }
 
-        const { error: uploadError } = await supabaseClient.storage
-          .from("joyas")
-          .upload(nombreArchivo, archivo);
-
-        if (uploadError) throw uploadError;
-
-        const { data: urlData } = supabaseClient.storage
-          .from("joyas")
-          .getPublicUrl(nombreArchivo);
+        btnGuardar.textContent = "Guardando joya...";
 
         const nuevoProducto = {
           nombre: document.getElementById("nombre").value.trim(),
@@ -218,7 +632,8 @@
           material: document.getElementById("material").value.trim(),
           precio: Number(document.getElementById("precio").value),
           etiqueta: document.getElementById("etiqueta").value.trim(),
-          imagen: urlData.publicUrl
+          imagen: urls[0],
+          imagenes: urls
         };
 
         const { error: insertError } = await supabaseClient
@@ -229,12 +644,14 @@
 
         productoForm.reset();
         document.getElementById("material").value = "Plata 925 con apliques de oro";
-        formMsg.textContent = "¡Joya publicada con éxito! Ya se ve en la tienda.";
+        liberarPreviewsNuevas();
+        renderizarPreviewsNuevas();
+        formMsg.textContent = `¡Joya publicada con éxito con ${urls.length} ${urls.length === 1 ? "foto" : "fotos"}!`;
         formMsg.classList.add("ok");
         cargarListaAdmin();
       } catch (err) {
         console.error(err);
-        formMsg.textContent = "Error al guardar: " + err.message;
+        formMsg.textContent = "Error al guardar: " + err.message + mensajeErrorExtra(err);
         formMsg.classList.add("error");
       } finally {
         btnGuardar.disabled = false;
@@ -242,6 +659,7 @@
       }
     });
 
+    // ---------- Lista de joyas ----------
     async function cargarListaAdmin() {
       const { data, error } = await supabaseClient
         .from("productos")
@@ -249,28 +667,42 @@
         .order("created_at", { ascending: false });
 
       if (error) {
-        listaAdmin.innerHTML = `<p class="msg error">Error al cargar lista: ${error.message}</p>`;
+        listaAdmin.innerHTML = `<p class="msg error">Error al cargar lista: ${escaparHTML(error.message)}</p>`;
         return;
       }
 
-      if (!data || data.length === 0) {
+      PRODUCTOS_ADMIN = data || [];
+
+      if (PRODUCTOS_ADMIN.length === 0) {
         listaAdmin.innerHTML = `<p style="color:#64748b;">Todavía no cargaste ninguna joya.</p>`;
         return;
       }
 
-      listaAdmin.innerHTML = data.map((p) => `
-        <div class="item">
-          <img src="${p.imagen}" alt="${p.nombre}" />
-          <div class="item-info">
-            <h3>${p.nombre}</h3>
-            <p>${p.categoria} · ${p.descripcion || p.material || ""} · <strong>$ ${Number(p.precio).toLocaleString("es-AR")}</strong></p>
+      listaAdmin.innerHTML = PRODUCTOS_ADMIN.map((p) => {
+        const idSeguro = escaparHTML(p.id);
+        const nombreSeguro = escaparHTML(p.nombre);
+        const catSegura = escaparHTML(p.categoria);
+        const descSegura = escaparHTML(p.descripcion || p.material || "");
+        const fotos = obtenerImagenes(p);
+        const portada = fotos[0] || "";
+
+        return `
+          <div class="item">
+            <div class="item-thumb">
+              ${portada ? `<img src="${escaparHTML(portada)}" alt="${nombreSeguro}" loading="lazy" />` : `<span>💎</span>`}
+            </div>
+            <div class="item-info">
+              <h3>${nombreSeguro}</h3>
+              <p>${catSegura} · ${descSegura} · <strong>$ ${Number(p.precio || 0).toLocaleString("es-AR")}</strong></p>
+            </div>
+            <div class="item-acciones">
+              <button class="btn-sm btn-fotos" type="button" data-accion="fotos" data-id="${idSeguro}">Fotos (${fotos.length})</button>
+              <button class="btn-sm" type="button" data-accion="editar" data-id="${idSeguro}" data-precio="${escaparHTML(p.precio)}">Cambiar precio</button>
+              <button class="btn-sm btn-borrar" type="button" data-accion="borrar" data-id="${idSeguro}">Eliminar</button>
+            </div>
           </div>
-          <div class="item-acciones">
-            <button class="btn-sm" data-accion="editar" data-id="${p.id}" data-precio="${p.precio}">Cambiar precio</button>
-            <button class="btn-sm btn-borrar" data-accion="borrar" data-id="${p.id}">Eliminar</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     listaAdmin.addEventListener("click", async (e) => {
@@ -280,13 +712,20 @@
       const id = btn.dataset.id;
       const accion = btn.dataset.accion;
 
+      if (accion === "fotos") {
+        abrirModalFotos(id);
+        return;
+      }
+
       if (accion === "editar") {
         const nuevo = prompt("Ingresá el nuevo precio (solo números):", btn.dataset.precio);
-        if (!nuevo || isNaN(Number(nuevo))) return;
+        if (nuevo === null) return;
+        const limpio = nuevo.trim();
+        if (!limpio || isNaN(Number(limpio)) || Number(limpio) <= 0) return;
 
         const { error } = await supabaseClient
           .from("productos")
-          .update({ precio: Number(nuevo) })
+          .update({ precio: Number(limpio) })
           .eq("id", id);
 
         if (error) {
@@ -309,6 +748,151 @@
           return;
         }
         cargarListaAdmin();
+      }
+    });
+
+    // ---------- Modal: editar fotos de producto existente ----------
+    function abrirModalFotos(id) {
+      const producto = PRODUCTOS_ADMIN.find((p) => String(p.id) === String(id));
+      if (!producto) return;
+
+      liberarPreviewsModal();
+      modalProductoId = producto.id;
+      modalItems = obtenerImagenes(producto).map((url) => ({ tipo: "existente", url }));
+      modalFotosTitulo.textContent = producto.nombre;
+      modalFotosMsg.textContent = "";
+      modalFotosMsg.className = "msg";
+      modalFotoInput.value = "";
+      renderizarFotosModal();
+
+      modalFotos.classList.remove("oculto");
+      document.body.style.overflow = "hidden";
+    }
+
+    function cerrarModalFotos(forzar = false) {
+      if (guardandoModal && !forzar) return;
+      modalFotos.classList.add("oculto");
+      document.body.style.overflow = "";
+      modalProductoId = null;
+      liberarPreviewsModal();
+      modalFotoInput.value = "";
+      modalFotosGrid.innerHTML = "";
+    }
+
+    btnCerrarModalFotos.addEventListener("click", () => cerrarModalFotos());
+    btnCancelarModalFotos.addEventListener("click", () => cerrarModalFotos());
+    modalFotos.addEventListener("click", (e) => {
+      if (e.target === modalFotos) cerrarModalFotos();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !modalFotos.classList.contains("oculto")) {
+        cerrarModalFotos();
+      }
+    });
+
+    modalFotoInput.addEventListener("change", () => {
+      modalFotosMsg.textContent = "";
+      modalFotosMsg.className = "msg";
+
+      const seleccionados = Array.from(modalFotoInput.files || []).filter((f) => f.type.startsWith("image/") || !f.type);
+      const disponibles = MAX_FOTOS - modalItems.length;
+
+      if (disponibles <= 0) {
+        modalFotosMsg.textContent = `Ya llegaste al máximo de ${MAX_FOTOS} fotos por joya.`;
+        modalFotosMsg.classList.add("error");
+        modalFotoInput.value = "";
+        return;
+      }
+
+      const aSumar = seleccionados.slice(0, disponibles);
+      aSumar.forEach((file) => {
+        modalItems.push({ tipo: "nueva", file, previewUrl: URL.createObjectURL(file) });
+      });
+
+      if (seleccionados.length > disponibles) {
+        modalFotosMsg.textContent = `Se agregaron solo ${aSumar.length} fotos (el máximo es ${MAX_FOTOS} por joya).`;
+        modalFotosMsg.classList.add("error");
+      }
+
+      modalFotoInput.value = "";
+      renderizarFotosModal();
+    });
+
+    modalFotosGrid.addEventListener("click", (e) => {
+      if (guardandoModal) return;
+      const btn = e.target.closest("button[data-accion]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      const accion = btn.dataset.accion;
+
+      if (accion === "quitar") {
+        const [eliminada] = modalItems.splice(idx, 1);
+        if (eliminada && eliminada.tipo === "nueva") {
+          URL.revokeObjectURL(eliminada.previewUrl);
+        }
+        renderizarFotosModal();
+      } else if (accion === "portada" && idx > 0) {
+        const [elegida] = modalItems.splice(idx, 1);
+        if (elegida) modalItems.unshift(elegida);
+        renderizarFotosModal();
+      }
+    });
+
+    btnGuardarFotos.addEventListener("click", async () => {
+      modalFotosMsg.textContent = "";
+      modalFotosMsg.className = "msg";
+
+      if (modalItems.length === 0) {
+        modalFotosMsg.textContent = "Dejá al menos 1 foto antes de guardar.";
+        modalFotosMsg.classList.add("error");
+        return;
+      }
+
+      guardandoModal = true;
+      btnGuardarFotos.disabled = true;
+      btnCancelarModalFotos.disabled = true;
+      btnCerrarModalFotos.disabled = true;
+
+      try {
+        const totalNuevas = modalItems.filter((item) => item.tipo === "nueva").length;
+        let subidas = 0;
+        const urlsFinales = [];
+
+        for (let i = 0; i < modalItems.length; i++) {
+          const item = modalItems[i];
+          if (item.tipo === "existente") {
+            urlsFinales.push(item.url);
+          } else {
+            subidas++;
+            btnGuardarFotos.textContent = `Subiendo ${subidas} de ${totalNuevas}...`;
+            const url = await subirArchivoAJoyas(item.file);
+            URL.revokeObjectURL(item.previewUrl);
+            modalItems[i] = { tipo: "existente", url };
+            urlsFinales.push(url);
+          }
+        }
+
+        btnGuardarFotos.textContent = "Guardando cambios...";
+
+        const { error } = await supabaseClient
+          .from("productos")
+          .update({ imagen: urlsFinales[0], imagenes: urlsFinales })
+          .eq("id", modalProductoId);
+
+        if (error) throw error;
+
+        cerrarModalFotos(true);
+        cargarListaAdmin();
+      } catch (err) {
+        console.error(err);
+        modalFotosMsg.textContent = "Error al guardar fotos: " + err.message + mensajeErrorExtra(err);
+        modalFotosMsg.classList.add("error");
+      } finally {
+        guardandoModal = false;
+        btnGuardarFotos.disabled = false;
+        btnCancelarModalFotos.disabled = false;
+        btnCerrarModalFotos.disabled = false;
+        btnGuardarFotos.textContent = "Guardar fotos";
       }
     });
 
