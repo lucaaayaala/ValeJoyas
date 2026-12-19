@@ -25,6 +25,7 @@ body {
   color: var(--texto);
   background: var(--blanco);
   line-height: 1.6;
+  overflow-x: clip;
 }
 
 img { max-width: 100%; display: block; }
@@ -188,22 +189,65 @@ button { font-family: inherit; cursor: pointer; }
   transition: transform 0.25s;
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 .producto:hover { transform: translateY(-5px); }
 
 .producto-img {
+  position: relative;
+  width: 100%;
   aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  overflow: hidden;
   background: linear-gradient(145deg, var(--gris-fondo), #e3e8f0);
   display: grid;
   place-items: center;
   font-size: 4rem;
+  min-width: 0;
+  min-height: 0;
 }
-.producto-img img { width: 100%; height: 100%; object-fit: cover; }
+.producto-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  cursor: zoom-in;
+}
 
-.producto-info { padding: 1.2rem; display: flex; flex-direction: column; flex: 1; }
-.producto-info h3 { font-family: "Cormorant Garamond", serif; font-size: 1.5rem; color: var(--azul); }
-.producto-info p { color: var(--texto-suave); font-size: 0.88rem; flex: 1; }
-.precio { display: block; font-weight: 600; color: var(--azul); font-size: 1.15rem; margin: 0.8rem 0; }
+.producto-info {
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  background: var(--blanco);
+}
+.producto-info h3 {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.45rem;
+  line-height: 1.2;
+  color: var(--azul);
+  margin-bottom: 0.35rem;
+  overflow-wrap: break-word;
+}
+.producto-info p {
+  color: var(--texto-suave);
+  font-size: 0.88rem;
+  line-height: 1.35;
+  flex: 1;
+  overflow-wrap: break-word;
+}
+.precio {
+  display: block;
+  font-weight: 600;
+  color: var(--azul);
+  font-size: 1.15rem;
+  margin: 0.8rem 0;
+}
 
 .producto-botones { display: flex; gap: 0.5rem; }
 .producto-botones .btn { flex: 1; text-align: center; }
@@ -358,14 +402,65 @@ button { font-family: inherit; cursor: pointer; }
   border-radius: 40px;
   border: 1px solid var(--dorado);
   font-size: 0.9rem;
+  max-width: 90vw;
+  text-align: center;
   opacity: 0;
+  pointer-events: none;
   transition: 0.3s;
   z-index: 120;
 }
 .aviso.visible { transform: translate(-50%, 0); opacity: 1; }
 
+/* ---------- Visor de fotos (Lightbox) ---------- */
+.vj-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(11, 31, 58, 0.94);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
+}
+.vj-lightbox.abierto { display: flex; }
+
+.vj-lightbox img {
+  max-width: 94vw;
+  max-height: 78vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+}
+.vj-lightbox-titulo {
+  color: var(--blanco);
+  margin-top: 12px;
+  font-size: 1rem;
+  text-align: center;
+  max-width: 90vw;
+}
+.vj-lightbox-cerrar {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(201, 162, 77, 0.6);
+  border-radius: 50%;
+  background: rgba(11, 31, 58, 0.8);
+  color: var(--blanco);
+  font-size: 28px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* ---------- Celulares ---------- */
 @media (max-width: 768px) {
+  .contenedor { width: 94%; }
   .menu-btn { display: block; }
 
   .nav-links {
@@ -384,7 +479,32 @@ button { font-family: inherit; cursor: pointer; }
   .nav-links li { text-align: center; padding: 0.9rem 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
 
   .seccion { padding: 3.5rem 0; }
-  .productos { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
-  .producto-botones { flex-direction: column; }
-  .producto-img { font-size: 3rem; }
+  .titulo-seccion { font-size: 2.1rem; }
+  .subtitulo-seccion { font-size: 0.92rem; margin-bottom: 1.8rem; }
+
+  .categorias { gap: 0.5rem; margin-bottom: 1.8rem; }
+  .categoria-btn { padding: 0.45rem 1rem; font-size: 0.85rem; }
+
+  .productos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .producto:hover { transform: none; }
+  .producto-img { font-size: 2.8rem; }
+  .producto-info { padding: 0.75rem 0.7rem 0.85rem; }
+  .producto-info h3 { font-size: 1.12rem; line-height: 1.18; margin-bottom: 0.25rem; }
+  .producto-info p { font-size: 0.78rem; line-height: 1.3; }
+  .precio { font-size: 1.02rem; margin: 0.5rem 0 0.65rem; }
+
+  .producto-botones { flex-direction: column; gap: 0.45rem; }
+  .producto-botones .btn-chico {
+    padding: 0.5rem 0.45rem;
+    font-size: 0.78rem;
+    line-height: 1.2;
+    white-space: normal;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+  }
 }

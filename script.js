@@ -1,5 +1,5 @@
 // =====================================================
-//  LÓGICA DE LA PÁGINA: catálogo desde Supabase, carrito y WhatsApp
+//  LÓGICA DE LA PÁGINA: catálogo desde Supabase, carrito, WhatsApp y visor de fotos
 //  (las credenciales y el WhatsApp están en supabase-config.js)
 // =====================================================
 
@@ -19,6 +19,14 @@ let PRODUCTOS = [];
 let cargando = true;
 
 // ---------- Utilidades ----------
+const escaparHTML = (texto) =>
+  String(texto ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 const formatoPrecio = (n) => "$ " + Number(n || 0).toLocaleString("es-AR");
 
 const linkWhatsapp = (mensaje) =>
@@ -76,26 +84,35 @@ function dibujarProductos() {
     return;
   }
 
-  contenedor.innerHTML = lista.map((p) => `
-    <article class="producto">
-      <div class="producto-img">
-        ${p.imagen
-          ? `<img src="${p.imagen}" alt="${p.nombre}" loading="lazy">`
-          : `<span>${ICONOS[(p.categoria || "").toLowerCase()] || "💎"}</span>`}
-      </div>
-      <div class="producto-info">
-        <h3>${p.nombre}</h3>
-        <p>${descripcionProducto(p)}</p>
-        <span class="precio">${formatoPrecio(p.precio)}</span>
-        <div class="producto-botones">
-          <a class="btn btn-whatsapp btn-chico" href="${linkWhatsapp(mensajeProducto(p))}" target="_blank" rel="noopener">
-            💬 Consultar
-          </a>
-          <button class="btn btn-borde btn-chico" data-agregar="${p.id}">+ Carrito</button>
+  contenedor.innerHTML = lista.map((p) => {
+    const idSeguro = escaparHTML(p.id);
+    const nombreSeguro = escaparHTML(p.nombre);
+    const descSegura = escaparHTML(descripcionProducto(p));
+
+    return `
+      <article class="producto">
+        <div class="producto-img">
+          ${p.imagen
+            ? `<img src="${escaparHTML(p.imagen)}"
+                    alt="${nombreSeguro}"
+                    data-ver-foto="${idSeguro}"
+                    loading="lazy">`
+            : `<span>${ICONOS[(p.categoria || "").toLowerCase()] || "💎"}</span>`}
         </div>
-      </div>
-    </article>
-  `).join("");
+        <div class="producto-info">
+          <h3>${nombreSeguro}</h3>
+          <p>${descSegura}</p>
+          <span class="precio">${formatoPrecio(p.precio)}</span>
+          <div class="producto-botones">
+            <a class="btn btn-whatsapp btn-chico" href="${linkWhatsapp(mensajeProducto(p))}" target="_blank" rel="noopener">
+              💬 Consultar
+            </a>
+            <button class="btn btn-borde btn-chico" data-agregar="${idSeguro}">+ Carrito</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
 
   contenedor.querySelectorAll("[data-agregar]").forEach((btn) => {
     btn.addEventListener("click", () => agregarAlCarrito(btn.dataset.agregar));
@@ -138,6 +155,60 @@ function mensajeProducto(p) {
          `${descripcionProducto(p)}\n` +
          `Precio: ${formatoPrecio(p.precio)}\n\n` +
          `¿Está disponible?`;
+}
+
+// ---------- Visor de fotos (Lightbox) ----------
+function iniciarLightbox() {
+  if (document.querySelector(".vj-lightbox")) return;
+
+  const modal = document.createElement("div");
+  modal.className = "vj-lightbox";
+  modal.innerHTML = `
+    <button class="vj-lightbox-cerrar" type="button" aria-label="Cerrar foto">&times;</button>
+    <img src="" alt="Foto ampliada">
+    <div class="vj-lightbox-titulo"></div>
+  `;
+  document.body.appendChild(modal);
+
+  const modalImg = modal.querySelector("img");
+  const modalTitulo = modal.querySelector(".vj-lightbox-titulo");
+  const btnCerrar = modal.querySelector(".vj-lightbox-cerrar");
+
+  function abrirLightbox(src, alt, titulo) {
+    if (!src) return;
+    modalImg.src = src;
+    modalImg.alt = alt || "Joya";
+    modalTitulo.textContent = titulo || "";
+    modal.classList.add("abierto");
+    document.body.style.overflow = "hidden";
+  }
+
+  function cerrarLightbox() {
+    modal.classList.remove("abierto");
+    modalImg.src = "";
+    document.body.style.overflow = "";
+  }
+
+  btnCerrar.addEventListener("click", cerrarLightbox);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) cerrarLightbox();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal.classList.contains("abierto")) cerrarLightbox();
+  });
+
+  const gridProductos = document.getElementById("productos");
+  if (gridProductos) {
+    gridProductos.addEventListener("click", (e) => {
+      const img = e.target.closest("img[data-ver-foto]");
+      if (!img) return;
+      const p = buscarProducto(img.dataset.verFoto);
+      const src = (p && p.imagen) || img.currentSrc || img.src;
+      const alt = p ? p.nombre : (img.alt || "Joya");
+      const titulo = p ? `${p.nombre} — ${formatoPrecio(p.precio)}` : (img.alt || "");
+      abrirLightbox(src, alt, titulo);
+    });
+  }
 }
 
 // ---------- Carrito ----------
@@ -199,16 +270,17 @@ function dibujarCarrito() {
 
   contenedor.innerHTML = carrito.map((i) => {
     const p = buscarProducto(i.id);
+    const idSeguro = escaparHTML(p.id);
     return `
       <div class="carrito-item">
         <div>
-          <h4>${p.nombre}</h4>
+          <h4>${escaparHTML(p.nombre)}</h4>
           <small>${formatoPrecio(p.precio)} c/u</small>
         </div>
         <div class="cantidad">
-          <button data-menos="${p.id}" aria-label="Quitar uno">−</button>
+          <button data-menos="${idSeguro}" aria-label="Quitar uno">−</button>
           <span>${i.cantidad}</span>
-          <button data-mas="${p.id}" aria-label="Agregar uno">+</button>
+          <button data-mas="${idSeguro}" aria-label="Agregar uno">+</button>
         </div>
         <strong>${formatoPrecio(Number(p.precio) * i.cantidad)}</strong>
       </div>`;
@@ -250,7 +322,7 @@ fondoCarrito.addEventListener("click", cerrarCarrito);
 
 document.getElementById("enviarCarrito").addEventListener("click", () => {
   if (carrito.length === 0) return;
-  window.open(linkWhatsapp(mensajeCarrito()), "_blank");
+  window.open(linkWhatsapp(mensajeCarrito()), "_blank", "noopener");
 });
 
 document.getElementById("vaciarCarrito").addEventListener("click", () => {
@@ -271,5 +343,6 @@ document.getElementById("contactoWhatsapp").href =
 document.getElementById("contactoWhatsapp").target = "_blank";
 
 // ---------- Arranque ----------
+iniciarLightbox();
 dibujarCategorias();
 cargarProductos();
